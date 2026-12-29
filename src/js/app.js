@@ -1,6 +1,10 @@
-let tasks =[]
+let tasks =JSON.parse(localStorage.getItem("tasks"))||[]
 const taskForm = document.getElementById("task-form")
 let editTaskId = null
+
+function saveTasks(){
+    localStorage.setItem("tasks",JSON.stringify(tasks))
+}
 
 taskForm.addEventListener("submit", function(event){
     event.preventDefault()
@@ -12,12 +16,19 @@ taskForm.addEventListener("submit", function(event){
 
     if(editTaskId!==null){
         const updateTask = tasks.findIndex(task => task.id === editTaskId)
-        tasks[updateTask].title = title
+        if(updateTask !== -1){
+            tasks[updateTask].title = title
         tasks[updateTask].description = description
         tasks[updateTask].dueDate = dueDate
         tasks[updateTask].priority = priority
         tasks[updateTask].status = status
         editTaskId = null
+        saveTasks()
+        }else{
+            console.error("Task not found unable to update")
+            editTaskId = null
+        }
+        
     }else{
         const task = {
             id: Date.now(),
@@ -28,6 +39,7 @@ taskForm.addEventListener("submit", function(event){
             status: status
         };
         tasks.push(task)
+        saveTasks()
     }
 
 taskForm.reset()
@@ -57,6 +69,7 @@ function displayTasks(){
         button.addEventListener("click",()=>{
             const deleteId = Number(button.dataset.id)
             tasks = tasks.filter(task => task.id !==deleteId)
+            saveTasks()
             displayTasks()
         })
     })
@@ -75,3 +88,4 @@ function displayTasks(){
         })
     })
 }
+displayTasks()
