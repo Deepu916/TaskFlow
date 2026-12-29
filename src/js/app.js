@@ -1,5 +1,6 @@
 let tasks =JSON.parse(localStorage.getItem("tasks"))||[]
 const taskForm = document.getElementById("task-form")
+const submitButton = document.getElementById("submit-btn")
 let editTaskId = null
 
 function saveTasks(){
@@ -43,6 +44,7 @@ taskForm.addEventListener("submit", function(event){
     }
 
 taskForm.reset()
+submitButton.textContent = "Add Task"
 displayTasks()
 console.log("Form Submitted")
 })
@@ -116,6 +118,7 @@ function displayTasks(){
             document.getElementById("due-date").value = selectedTask.dueDate
             document.getElementById("task-priority").value = selectedTask.priority
             document.getElementById("task-status").value = selectedTask.status
+            submitButton.textContent = "Update Task"
         })
     })
 }
