@@ -18,12 +18,12 @@ taskForm.addEventListener("submit", function(event){
         const updateTask = tasks.findIndex(task => task.id === editTaskId)
         if(updateTask !== -1){
             tasks[updateTask].title = title
-        tasks[updateTask].description = description
-        tasks[updateTask].dueDate = dueDate
-        tasks[updateTask].priority = priority
-        tasks[updateTask].status = status
-        editTaskId = null
-        saveTasks()
+            tasks[updateTask].description = description
+            tasks[updateTask].dueDate = dueDate
+            tasks[updateTask].priority = priority
+            tasks[updateTask].status = status
+            editTaskId = null
+            saveTasks()
         }else{
             console.error("Task not found unable to update")
             editTaskId = null
@@ -48,9 +48,34 @@ console.log("Form Submitted")
 })
 
 const taskList = document.getElementById("task-list")
+const searchInput = document.getElementById("task-search")
+const statusFilter = document.getElementById("status-filter")
+const priorityFilter = document.getElementById("priority-filter")
+const dueDateSort = document.getElementById("due-date-sort")
+
 function displayTasks(){
     taskList.innerHTML=""
-    tasks.forEach((task)=>{
+    const searchValue = searchInput.value.toLowerCase()
+    const selectedStatus = statusFilter.value
+    const selectedPriority = priorityFilter.value
+    const filteredTasks = tasks.filter(task =>
+        task.title.toLowerCase().includes(searchValue) &&
+        (selectedStatus === "all" || task.status === selectedStatus) &&
+        (selectedPriority==='all-priorities' || task.priority === selectedPriority))
+    const sortedTasks = [...filteredTasks].sort((a,b)=>{
+        if(dueDateSort.value === "descending"){
+            return b.dueDate.localeCompare(a.dueDate)
+        }
+        return a.dueDate.localeCompare(b.dueDate)
+    })
+    if(filteredTasks.length===0){
+        if (tasks.length === 0) {
+        taskList.innerHTML = `<p>No tasks available. Add your first task!</p>`
+    } else {
+        taskList.innerHTML = `<p>No matching tasks found.</p>`
+    }
+    }else{
+        sortedTasks.forEach((task)=>{
         taskList.innerHTML+=`
     <div>
     <h3>${task.title}</h3>
@@ -64,13 +89,19 @@ function displayTasks(){
     `
     console.log(task)
     })
+    }
+    
     const deleteButtons = document.querySelectorAll(".delete-btn")
     deleteButtons.forEach((button)=>{
         button.addEventListener("click",()=>{
-            const deleteId = Number(button.dataset.id)
+            if(confirm("Are you sure You want to delete this task?")){
+                const deleteId = Number(button.dataset.id)
             tasks = tasks.filter(task => task.id !==deleteId)
             saveTasks()
             displayTasks()
+
+            }
+            
         })
     })
     const editButtons = document.querySelectorAll(".edit-btn")
@@ -89,3 +120,15 @@ function displayTasks(){
     })
 }
 displayTasks()
+searchInput.addEventListener("input",function(){
+    displayTasks()
+})
+statusFilter.addEventListener("change",function(){
+    displayTasks()
+})
+priorityFilter.addEventListener("change",function(){
+    displayTasks()
+})
+dueDateSort.addEventListener("change",function(){
+    displayTasks()
+})
