@@ -1,5 +1,7 @@
 let tasks =[]
 const taskForm = document.getElementById("task-form")
+let editTaskId = null
+
 taskForm.addEventListener("submit", function(event){
     event.preventDefault()
     const title = document.getElementById("task-title").value
@@ -8,15 +10,26 @@ taskForm.addEventListener("submit", function(event){
     const priority = document.getElementById("task-priority").value
     const status = document.getElementById("task-status").value
 
-    const task = {
-    id: Date.now(),
-    title: title,
-    description: description,
-    dueDate: dueDate,
-    priority: priority,
-    status: status
-};
-tasks.push(task)
+    if(editTaskId!==null){
+        const updateTask = tasks.findIndex(task => task.id === editTaskId)
+        tasks[updateTask].title = title
+        tasks[updateTask].description = description
+        tasks[updateTask].dueDate = dueDate
+        tasks[updateTask].priority = priority
+        tasks[updateTask].status = status
+        editTaskId = null
+    }else{
+        const task = {
+            id: Date.now(),
+            title: title,
+            description: description,
+            dueDate: dueDate,
+            priority: priority,
+            status: status
+        };
+        tasks.push(task)
+    }
+
 taskForm.reset()
 displayTasks()
 console.log("Form Submitted")
@@ -31,10 +44,34 @@ function displayTasks(){
     <h3>${task.title}</h3>
     <p>${task.description}</p>
     <p>Due Date: ${task.dueDate}</p>
-    <p>Priority: ${task.priority}</P>
+    <p>Priority: ${task.priority}</p>
     <p>Status: ${task.status}</p>
+    <button class="delete-btn" data-id="${task.id}">Delete</button>
+    <button class="edit-btn" data-id="${task.id}">Edit</button>
     </div>
     `
-        console.log(task)
+    console.log(task)
+    })
+    const deleteButtons = document.querySelectorAll(".delete-btn")
+    deleteButtons.forEach((button)=>{
+        button.addEventListener("click",()=>{
+            const deleteId = Number(button.dataset.id)
+            tasks = tasks.filter(task => task.id !==deleteId)
+            displayTasks()
+        })
+    })
+    const editButtons = document.querySelectorAll(".edit-btn")
+    editButtons.forEach((button)=>{
+        button.addEventListener("click",()=>{
+            const editId = Number(button.dataset.id)
+            const selectedTask = tasks.find(task => task.id === editId)
+            editTaskId = selectedTask.id
+            console.log(selectedTask)
+            document.getElementById("task-title").value = selectedTask.title
+            document.getElementById("task-description").value = selectedTask.description
+            document.getElementById("due-date").value = selectedTask.dueDate
+            document.getElementById("task-priority").value = selectedTask.priority
+            document.getElementById("task-status").value = selectedTask.status
+        })
     })
 }
