@@ -87,23 +87,54 @@ function displayTasks(){
     const sortedTasks = sortTasks(filteredTasks,dueDateSort.value)
     if(filteredTasks.length===0){
         if (tasks.length === 0) {
-        taskList.innerHTML = `<p>No tasks available. Add your first task!</p>`
+        taskList.innerHTML = `<p class="text-sm text-slate-600 mb-4 break-words">No tasks available. Add your first task!</p>`
     } else {
-        taskList.innerHTML = `<p>No matching tasks found.</p>`
+        taskList.innerHTML = `<p class="text-sm text-slate-600 mb-4 break-words">No matching tasks found.</p>`
     }
     }else{
         sortedTasks.forEach((task)=>{
-        taskList.innerHTML+=`
-    <div>
-    <h3>${task.title}</h3>
-    <p>${task.description}</p>
-    <p>Due Date: ${task.dueDate}</p>
-    <p>Priority: ${task.priority}</p>
-    <p>Status: ${task.status}</p>
-    <button class="delete-btn" data-id="${task.id}">Delete</button>
-    <button class="edit-btn" data-id="${task.id}">Edit</button>
+            const priorityStyles = {
+    high: "bg-red-100 text-red-700",
+    medium: "bg-amber-100 text-amber-700",
+    low: "bg-green-100 text-green-700"
+}
+
+const priorityClass = priorityStyles[task.priority]
+        taskList.innerHTML += `
+    <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow duration-200">
+        <div class="flex justify-between items-start gap-3 mb-3">
+            <h3 class="text-lg font-semibold text-slate-800 break-words">
+                ${task.title}
+            </h3>
+            <span class="text-xs font-semibold px-3 py-1 rounded-full ${priorityClass} capitalize shrink-0">
+                ${task.priority}
+            </span>
+        </div>
+        <p class="text-sm text-slate-600 mb-4 break-words">
+            ${task.description}
+        </p>
+        <div class="space-y-2 text-sm mb-5">
+            <p class="text-slate-500">
+                <span class="font-medium text-slate-700">Due date:</span>
+                ${task.dueDate}
+            </p>
+            <p class="text-slate-500">
+                <span class="font-medium text-slate-700">Status:</span>
+                <span class="capitalize">${task.status.replace("-", " ")}</span>
+            </p>
+        </div>
+        <div class="flex gap-3 border-t border-slate-100 pt-4">
+            <button class="edit-btn flex-1 bg-blue-50 text-blue-600 hover:bg-blue-100 font-medium py-2 rounded-lg transition-colors"
+                data-id="${task.id}">
+                Edit
+            </button>
+            <button class="delete-btn flex-1 bg-red-50 text-red-600 hover:bg-red-100 font-medium py-2 rounded-lg transition-colors"
+                data-id="${task.id}">
+                Delete
+            </button>
+        </div>
     </div>
-    `
+`
     })
     }
     
