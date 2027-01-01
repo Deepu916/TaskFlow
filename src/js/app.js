@@ -87,9 +87,9 @@ function displayTasks(){
     const sortedTasks = sortTasks(filteredTasks,dueDateSort.value)
     if(filteredTasks.length===0){
         if (tasks.length === 0) {
-        taskList.innerHTML = `<p class="text-sm text-slate-600 mb-4 break-words">No tasks available. Add your first task!</p>`
+        taskList.innerHTML = `<p class="text-sm text-slate-600 mb-4 dark:text-slate-300 break-words">No tasks available. Add your first task!</p>`
     } else {
-        taskList.innerHTML = `<p class="text-sm text-slate-600 mb-4 break-words">No matching tasks found.</p>`
+        taskList.innerHTML = `<p class="text-sm text-slate-600 mb-4 dark:text-slate-300 break-words">No matching tasks found.</p>`
     }
     }else{
         sortedTasks.forEach((task)=>{
@@ -101,34 +101,34 @@ function displayTasks(){
 
 const priorityClass = priorityStyles[task.priority]
         taskList.innerHTML += `
-    <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow duration-200">
+    <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-5 shadow-sm hover:shadow-md transition-all duration-300">
         <div class="flex justify-between items-start gap-3 mb-3">
-            <h3 class="text-lg font-semibold text-slate-800 break-words">
+            <h3 class="text-lg dark:text-slate-300 font-semibold text-slate-800 break-words">
                 ${task.title}
             </h3>
             <span class="text-xs font-semibold px-3 py-1 rounded-full ${priorityClass} capitalize shrink-0">
                 ${task.priority}
             </span>
         </div>
-        <p class="text-sm text-slate-600 mb-4 break-words">
+        <p class="text-sm dark:text-slate-300 text-slate-600 mb-4 break-words">
             ${task.description}
         </p>
         <div class="space-y-2 text-sm mb-5">
-            <p class="text-slate-500">
-                <span class="font-medium text-slate-700">Due date:</span>
+            <p class="text-slate-500 dark:text-slate-300">
+                <span class="font-medium text-slate-700 dark:text-slate-300">Due date:</span>
                 ${task.dueDate}
             </p>
-            <p class="text-slate-500">
-                <span class="font-medium text-slate-700">Status:</span>
+            <p class="text-slate-500 dark:text-slate-300">
+                <span class="font-medium text-slate-700 dark:text-slate-300">Status:</span>
                 <span class="capitalize">${task.status.replace("-", " ")}</span>
             </p>
         </div>
-        <div class="flex gap-3 border-t border-slate-100 pt-4">
-            <button class="edit-btn flex-1 bg-blue-50 text-blue-600 hover:bg-blue-100 font-medium py-2 rounded-lg transition-colors"
+        <div class="flex gap-3 border-t border-slate-100 dark:border-slate-700 pt-4">
+            <button  class="edit-btn flex-1 bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900 font-medium py-2 rounded-lg transition-colors duration-300"
                 data-id="${task.id}">
                 Edit
             </button>
-            <button class="delete-btn flex-1 bg-red-50 text-red-600 hover:bg-red-100 font-medium py-2 rounded-lg transition-colors"
+            <button class="delete-btn flex-1 bg-red-50 dark:bg-red-900/40 text-red-600 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-900 font-medium py-2 rounded-lg transition-colors duration-300"
                 data-id="${task.id}">
                 Delete
             </button>
@@ -184,4 +184,33 @@ priorityFilter.addEventListener("change",function(){
 })
 dueDateSort.addEventListener("change",function(){
     displayTasks()
+})
+const themeToggle = document.getElementById("theme-toggle")
+const themeIcon = document.getElementById("theme-icon")
+const themeText = document.getElementById("theme-text")
+
+const savedTheme = localStorage.getItem("theme")
+if (savedTheme === "dark") {
+    document.documentElement.classList.add("dark")
+}else {
+    document.documentElement.classList.remove("dark")
+}
+
+function updateThemeButton(){
+    if (document.documentElement.classList.contains("dark")) {
+        themeIcon.textContent = "☀️"
+        themeText.textContent = "Light Mode"
+    } else {
+        themeIcon.textContent = "🌙"
+        themeText.textContent = "Dark Mode"
+    }
+}
+updateThemeButton()
+themeToggle.addEventListener("click", () => {
+
+    document.documentElement.classList.toggle("dark")
+    const currentTheme = document.documentElement.classList.contains("dark") ? "dark" : "light"
+    localStorage.setItem("theme", currentTheme)
+    updateThemeButton()
+
 })
